@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alpha Quality Check</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',sans-serif;}
+body{
+  min-height:100vh;
+  background: linear-gradient(135deg, #031B3D, #0A3D7A, #0FAFC3);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+  color:#fff;
+}
+.container{
+  width:100%;
+  max-width:900px;
+  background: rgba(255,255,255,0.06);
+  border:1px solid rgba(255,255,255,0.1);
+  backdrop-filter: blur(18px);
+  border-radius:28px;
+  box-shadow:0 20px 60px rgba(0,0,0,0.35);
+  padding:35px;
+}
+.header{
+  text-align:center;
+  margin-bottom:30px;
+}
+.header img{
+  width:140px;
+  margin-bottom:10px;
+}
+.header h1{
+  font-size:2rem;
+  letter-spacing:2px;
+}
+.header p{
+  color:#dbeafe;
+}
+.top-fields{
+  display:grid;
+  grid-template-columns: repeat(auto-fit,minmax(200px,1fr));
+  gap:15px;
+  margin-bottom:25px;
+}
+.input-card{
+  background:rgba(255,255,255,0.08);
+  padding:15px;
+  border-radius:18px;
+}
+.input-card label{
+  display:block;
+  font-size:.85rem;
+  margin-bottom:8px;
+  color:#cbd5e1;
+}
+.input-card input{
+  width:100%;
+  background:transparent;
+  border:none;
+  outline:none;
+  color:white;
+  font-size:1rem;
+}
+.progress-wrapper{
+  margin-bottom:25px;
+}
+.progress-text{
+  margin-bottom:8px;
+  font-size:.95rem;
+}
+.progress-bar{
+  width:100%;
+  height:12px;
+  border-radius:999px;
+  background:rgba(255,255,255,.08);
+  overflow:hidden;
+}
+.progress{
+  width:0%;
+  height:100%;
+  background:linear-gradient(90deg,#0FAFC3,#00F0FF);
+  box-shadow:0 0 12px #00F0FF;
+  transition:.3s;
+}
+.checklist-grid{
+  display:grid;
+  grid-template-columns: repeat(auto-fit,minmax(240px,1fr));
+  gap:18px;
+}
+.card{
+  background:rgba(255,255,255,.08);
+  border:1px solid rgba(255,255,255,.08);
+  border-radius:22px;
+  padding:20px;
+  cursor:pointer;
+  transition:.3s;
+  position:relative;
+}
+.card:hover{
+  transform:translateY(-4px);
+  background:rgba(255,255,255,.12);
+}
+.card.checked{
+  border-color:#00F0FF;
+  box-shadow:0 0 18px rgba(0,240,255,.5);
+}
+.card h3{
+  font-size:1.1rem;
+  margin-bottom:8px;
+}
+.card p{
+  font-size:.9rem;
+  color:#dbeafe;
+}
+.checkmark{
+  position:absolute;
+  top:16px;
+  right:16px;
+  width:28px;
+  height:28px;
+  border-radius:50%;
+  border:2px solid rgba(255,255,255,.3);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.card.checked .checkmark{
+  background:#00F0FF;
+  color:#031B3D;
+  border:none;
+}
+.actions{
+  margin-top:30px;
+  display:flex;
+  gap:15px;
+}
+button{
+  flex:1;
+  border:none;
+  border-radius:18px;
+  padding:16px;
+  font-size:1rem;
+  font-weight:bold;
+  cursor:pointer;
+  transition:.3s;
+}
+#finishBtn{
+  background:#0FAFC3;
+  color:white;
+  opacity:.5;
+  cursor:not-allowed;
+}
+#finishBtn.enabled{
+  opacity:1;
+  box-shadow:0 0 18px rgba(15,175,195,.5);
+  cursor:pointer;
+}
+#restartBtn{
+  background:#163B6B;
+  color:white;
+}
+.message{
+  display:none;
+  text-align:center;
+  margin-top:20px;
+  color:#00F0FF;
+  font-size:1.1rem;
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <img src="marca-Alpha.png" alt="Alpha Logo">
+    <h1>QUALITY CHECK</h1>
+    <p>Checklist obrigatório antes da liberação</p>
+  </div>
+
+  <div class="top-fields">
+    <div class="input-card"><label>👤 Operador</label><input type="text"></div>
+    <div class="input-card"><label>📄 Nº do Job</label><input type="text"></div>
+    <div class="input-card"><label>🏢 Cliente</label><input type="text"></div>
+  </div>
+
+  <div class="progress-wrapper">
+    <div class="progress-text">Progresso: <span id="percent">0%</span></div>
+    <div class="progress-bar"><div class="progress" id="progress"></div></div>
+  </div>
+
+  <div class="checklist-grid" id="grid"></div>
+
+  <div class="actions">
+    <button id="finishBtn" disabled>LIBERAR JOB</button>
+    <button id="restartBtn" onclick="restartChecklist()">REINICIAR</button>
+  </div>
+
+  <div class="message" id="message">✔ Job conferido com sucesso!</div>
+</div>
+
+<script>
+const items = [
+  ['🗡️ FACA','Spot Z, Overprint'],
+  ['📦 SUBSTRATO','Spot X'],
+  ['🖨️ COTAS / SIMULAÇÃO','Spot W • Layer Cotas'],
+  ['🖼️ ORIGINAL','Layer de Prisma • Prisma no Plot • Difference'],
+  ['✨ BRANCO / VERNIZ','Conforme arquivo • Conforme OS • 100% local certo'],
+  ['🔍 MÍNIMAS SUJEIRAS','Color Burn 98% • Plot (Total Area Coverage)']
+];
+
+const grid=document.getElementById('grid');
+const progress=document.getElementById('progress');
+const percent=document.getElementById('percent');
+const finishBtn=document.getElementById('finishBtn');
+const message=document.getElementById('message');
+
+function renderCards(){
+  grid.innerHTML='';
+  items.forEach((item,index)=>{
+    const card=document.createElement('div');
+    card.className='card';
+    card.dataset.checked='false';
+    card.innerHTML=`
+      <div class="checkmark">✓</div>
+      <h3>${item[0]}</h3>
+      <p>${item[1]}</p>
+    `;
+    card.onclick=()=>toggleCard(card);
+    grid.appendChild(card);
+  });
+}
+
+function toggleCard(card){
+  card.classList.toggle('checked');
+  updateProgress();
+}
+
+function updateProgress(){
+  const cards=document.querySelectorAll('.card');
+  const checked=document.querySelectorAll('.card.checked');
+  const pct=Math.round((checked.length/cards.length)*100);
+  progress.style.width=pct+'%';
+  percent.textContent=pct+'%';
+
+  if(checked.length===cards.length){
+    finishBtn.disabled=false;
+    finishBtn.classList.add('enabled');
+  }else{
+    finishBtn.disabled=true;
+    finishBtn.classList.remove('enabled');
+  }
+}
+
+finishBtn.onclick=()=>{
+  message.style.display='block';
+}
+
+function restartChecklist(){
+  renderCards();
+  progress.style.width='0%';
+  percent.textContent='0%';
+  finishBtn.disabled=true;
+  finishBtn.classList.remove('enabled');
+  message.style.display='none';
+}
+
+renderCards();
+</script>
+</body>
+</html>
